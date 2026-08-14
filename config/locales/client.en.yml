@@ -3,7 +3,7 @@ en:
     admin:
       site_settings:
         categories:
-          TODO_plugin_name: "Plugin Name"
+          zlb_topic_type_selection: "Zlb Topic Type Selection"
   js:
-    discourse_plugin_name:
+    zlb_topic_type_selection:
       placeholder: placeholder

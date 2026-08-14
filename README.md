@@ -1,4 +1,4 @@
-# **Plugin Name** Plugin
+# **Zlb Topic Type Selection** Plugin
 
 **Plugin Summary**
 

@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
-module ::MyPluginModule
+module ::ZlbTopicTypeSelection
   class Engine < ::Rails::Engine
     engine_name PLUGIN_NAME
-    isolate_namespace MyPluginModule
+    isolate_namespace ZlbTopicTypeSelection
     config.autoload_paths << File.join(config.root, "lib")
     scheduled_job_dir = "#{config.root}/app/jobs/scheduled"
     config.to_prepare do
