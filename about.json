@@ -1,0 +1,9 @@
+{
+  "tests": {
+    "requiredPlugins": [
+      "discourse-events",
+      "discourse-calendar",
+      "poll"
+    ]
+  }
+}

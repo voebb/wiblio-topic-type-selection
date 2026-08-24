@@ -1,0 +1,14 @@
+de:
+  js:
+    zlb_topic_type_selection:
+      select_topic_type:
+        title: "Was möchtest du erstellen?"
+        topic:
+          title: "Thema"
+          description: "Neuigkeiten teilen oder eine Diskussion starten"
+        event:
+          title: "Veranstaltung"
+          description: "Andere zu etwas einladen, das zu einem bestimmten Zeitpunkt stattfindet"
+        poll:
+          title: "Umfrage"
+          description: "Eine Frage stellen und abstimmen"

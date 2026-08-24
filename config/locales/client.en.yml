@@ -6,4 +6,20 @@ en:
           zlb_topic_type_selection: "Zlb Topic Type Selection"
   js:
     zlb_topic_type_selection:
-      placeholder: placeholder
+      select_topic_type:
+        title: "What would you like to create?"
+        topic:
+          title: "Topic"
+          description: "Share news or start a discussion"
+        event:
+          title: "Event"
+          description: "Invite others to something happening at a specific time"
+        poll:
+          title: "Poll"
+          description: "Ask a question and collect votes"
+    styleguide:
+      sections:
+        zlb_topic_type_selection_topic_type_card:
+          title: "[ZLB Topic Type Selection] Topic type card"
+        zlb_topic_type_selection_select_topic_type_modal:
+          title: "[ZLB Topic Type Selection] Select topic type modal"

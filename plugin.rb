@@ -6,9 +6,11 @@
 # version: 0.0.1
 # authors: bitcrowd
 # url: https://github.com/bitcrowd/zlb-topic-type-selection
-# required_version: 2026.7.0-latest
+# required_version: 2026.7.0
 
 enabled_site_setting :zlb_topic_type_selection_enabled
+
+register_asset "stylesheets/common/index.scss"
 
 module ::ZlbTopicTypeSelection
   PLUGIN_NAME = "zlb-topic-type-selection"

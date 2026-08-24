@@ -1,0 +1,4 @@
+// hide the original button — replaced by our connector
+.topic-create-button__combo:has(#create-topic) {
+  display: none;
+}
