@@ -102,5 +102,5 @@ hooks:
     - exec:
         cd: "$home/plugins"
         cmd:
-          - git clone -b <branch-name> https://<token>@github.com/bitcrowd/zlb-topic-type-selection.git
+          - git clone -b <branch-name> https://<token>@github.com/voebb/zlb-topic-type-selection.git
 ```

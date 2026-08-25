@@ -5,7 +5,7 @@
 # meta_topic_id: TODO
 # version: 0.0.1
 # authors: bitcrowd
-# url: https://github.com/bitcrowd/zlb-topic-type-selection
+# url: https://github.com/voebb/zlb-topic-type-selection
 # required_version: 2026.7.0
 
 enabled_site_setting :zlb_topic_type_selection_enabled
