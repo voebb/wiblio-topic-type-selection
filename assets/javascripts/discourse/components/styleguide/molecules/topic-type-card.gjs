@@ -11,9 +11,8 @@ export default <template>
     <StyleguideExample @title="<TopicTypeCard>">
       <StyleguideComponent>
         <TopicTypeCard
-          @emoji="memo"
-          @title="Topic"
-          @description="Share some news or start a discussion"
+          @icon="far-pen-to-square"
+          @type="topic"
           @onClick={{null}}
         />
       </StyleguideComponent>

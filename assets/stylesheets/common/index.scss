@@ -1,4 +1,92 @@
-// hide the original button — replaced by our connector
-.topic-create-button__combo:has(#create-topic) {
-  display: none;
+.w-topic-type-selection-modal {
+  --modal-max-width: 58rem;
+
+  .d-modal__container {
+    width: min(58rem, 100%);
+  }
+
+  &__options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    grid-auto-rows: 1fr;
+    gap: var(--space-3);
+    padding: var(--space-1);
+  }
+}
+
+.btn.w-topic-type-selection-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: var(--space-2);
+  width: 100%;
+  height: auto;
+  padding: var(--space-4);
+  border: 1px solid var(--content-border-color);
+  border-radius: var(--w-topic-card-radius, var(--d-border-radius));
+  background: var(--primary-very-low);
+  color: var(--primary);
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+
+  .d-icon {
+    margin: 0;
+    font-size: var(--font-up-2);
+    color: currentcolor;
+  }
+
+  &:is(:hover, :focus-visible) {
+    background: var(--tertiary-very-low);
+    color: var(--primary);
+    border-color: var(--tertiary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--d-link-color);
+    outline-offset: 2px;
+  }
+}
+
+.w-topic-type-selection-card {
+  &__title {
+    font-size: var(--font-up-1);
+    font-weight: 600;
+  }
+
+  &__extension,
+  &__description {
+    color: var(--primary-high);
+  }
+
+  &__description {
+    font-weight: 400;
+  }
+}
+
+@media (width <= 36rem) {
+  .w-topic-type-selection-modal__options {
+    grid-auto-rows: auto;
+    gap: var(--space-2);
+  }
+
+  .btn.w-topic-type-selection-card {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: var(--space-3);
+    row-gap: var(--space-1);
+    padding: var(--space-3);
+
+    .d-icon {
+      grid-row: span 2;
+      margin-top: var(--space-1);
+      font-size: var(--font-up-1);
+    }
+  }
+
+  .w-topic-type-selection-card__description {
+    font-size: var(--font-down-1);
+  }
 }

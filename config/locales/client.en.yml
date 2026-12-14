@@ -3,23 +3,33 @@ en:
     admin:
       site_settings:
         categories:
-          zlb_topic_type_selection: "Zlb Topic Type Selection"
+          wiblio_topic_type_selection: "Wiblio topic type selection"
   js:
-    zlb_topic_type_selection:
+    wiblio_topic_type_selection:
+      office_unavailable: "Nextcloud Office is currently unavailable for this topic. Your draft will stay open."
       select_topic_type:
         title: "What would you like to create?"
         topic:
-          title: "Topic"
-          description: "Share news or start a discussion"
+          title: "No template"
+          description: "Use the toolbar to insert more content as you write."
         event:
           title: "Event"
-          description: "Invite others to something happening at a specific time"
+          description: "Add an event that also appears in the calendar."
         poll:
           title: "Poll"
-          description: "Ask a question and collect votes"
+          description: "Choose the answers and insert a poll into your topic."
+        docx:
+          title: "Document"
+          description: "Create a text document and insert its cloud link."
+        xlsx:
+          title: "Spreadsheet"
+          description: "Create a spreadsheet and insert its cloud link."
+        pptx:
+          title: "Presentation"
+          description: "Create a presentation and insert its cloud link."
     styleguide:
       sections:
-        zlb_topic_type_selection_topic_type_card:
-          title: "[ZLB Topic Type Selection] Topic type card"
-        zlb_topic_type_selection_select_topic_type_modal:
-          title: "[ZLB Topic Type Selection] Select topic type modal"
+        wiblio_topic_type_selection_topic_type_card:
+          title: "[Wiblio] Topic type card"
+        wiblio_topic_type_selection_select_topic_type_modal:
+          title: "[Wiblio] Topic type selection"

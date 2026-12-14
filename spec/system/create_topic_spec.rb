@@ -13,8 +13,8 @@ RSpec.describe "Create topic" do
   end
 
   it "creates a new topic via the topic type selection modal" do
-    find("#zlb-topic-type-selection-new", visible: true).click
-    find(".zlb-topic-type-selection-card", text: "Topic", visible: true).click
+    find("#create-topic", visible: true).click
+    find(".w-topic-type-selection-card", text: "No template", visible: true).click
     composer.fill_title("This is a new topic")
     composer.fill_content("This is a long enough sentence.")
     expect(page).to have_css(".d-editor-preview p", visible: true)

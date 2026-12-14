@@ -1,4 +1,5 @@
 import Component from "@glimmer/component";
+import { fn } from "@ember/helper";
 import { action } from "@ember/object";
 import { service } from "@ember/service";
 import moment from "moment";
@@ -7,123 +8,138 @@ import { i18n } from "discourse-i18n";
 import PollUiBuilder from "discourse/plugins/poll/discourse/components/modal/poll-ui-builder" with {
   discourseImport: "optional",
 };
-import { openEventComposer } from "../lib/events-plugin";
+import openEventComposer from "discourse/plugins/discourse-events/discourse/lib/open-event-composer" with {
+  discourseImport: "optional",
+};
 import TopicTypeCard from "./topic-type-card";
 
-class SelectTopicTypeModal extends Component {
+const OFFICE_OPTIONS = [
+  { key: "docx", icon: "far-file" },
+  { key: "xlsx", icon: "table" },
+  { key: "pptx", icon: "laptop" },
+].map((option) => ({ ...option, extension: option.key }));
+
+export default class SelectTopicTypeModal extends Component {
   @service composer;
   @service currentUser;
+  @service dialog;
   @service modal;
+  @service site;
   @service siteSettings;
 
-  get canCreateEvent() {
-    return (
+  get canCreateOffice() {
+    // The moderators-only API requires an existing topic or post.
+    return Boolean(
+      this.currentUser &&
+      this.siteSettings.nextcloud_office_enabled &&
+      this.site.nextcloud_office_ready &&
+      !this.siteSettings.nextcloud_office_category_moderators_only &&
+      !(
+        this.site.shared_drafts_category_id &&
+        this.site.shared_drafts_category_id === this.args.model?.category?.id
+      )
+    );
+  }
+
+  get options() {
+    const options = [{ key: "topic", icon: "far-pen-to-square" }];
+    if (
+      openEventComposer &&
       this.siteSettings.discourse_post_event_enabled &&
       this.currentUser?.can_create_discourse_post_event
-    );
-  }
-
-  get canCreatePoll() {
-    return (
+    ) {
+      options.push({ key: "event", icon: "far-calendar-days" });
+    }
+    if (
+      PollUiBuilder &&
       this.siteSettings.poll_enabled &&
       (this.currentUser?.staff || this.currentUser?.can_create_poll)
-    );
+    ) {
+      options.push({ key: "poll", icon: "list-ol" });
+    }
+    if (this.canCreateOffice) {
+      options.push(...OFFICE_OPTIONS);
+    }
+    return options;
   }
 
   @action
-  async selectTopic() {
+  async select(type) {
+    const { category, tags, openTopic } = this.args.model ?? {};
     this.args.closeModal();
-    await this.composer.openNewTopic({
-      category: this.args.model.category,
-      tags: this.args.model.tags,
-    });
-  }
 
-  @action
-  async selectEvent() {
-    this.args.closeModal();
-    await openEventComposer({
-      category: this.args.model.category,
-      composer: this.composer,
-      currentUser: this.currentUser,
-      siteSettings: this.siteSettings,
-      tags: this.args.model.tags,
-      info: { startStr: moment().format(), allDay: true },
-    });
-  }
-
-  @action
-  async selectPoll() {
-    this.args.closeModal();
-    await this.composer.openNewTopic({
-      category: this.args.model.category,
-      tags: this.args.model.tags,
-    });
-
-    if (!PollUiBuilder) {
-      return;
+    if (type === "topic") {
+      return openTopic
+        ? openTopic()
+        : this.composer.openNewTopic({ category, tags });
+    }
+    if (type === "event") {
+      return openEventComposer({
+        category,
+        composer: {
+          openNewTopic: (options) =>
+            this.composer.openNewTopic({ ...options, tags }),
+        },
+        currentUser: this.currentUser,
+        siteSettings: this.siteSettings,
+        info: { startStr: moment().format(), allDay: true },
+      });
     }
 
-    const composerModel = this.composer.model;
-    const toolbarEvent = {
-      addText(text) {
-        composerModel.set("reply", (composerModel.reply || "") + text);
-      },
-      getText() {
-        return composerModel.reply || "";
-      },
-    };
+    const previous = this.composer.model;
+    await this.composer.openNewTopic({ category, tags });
+    const model = this.composer.model;
+    // A user can cancel the switch away from a dirty composer.
+    if (
+      !model?.viewOpenOrFullscreen ||
+      (!model.creatingTopic && !model.creatingSharedDraft) ||
+      (previous === model && model.replyDirty)
+    ) {
+      return;
+    }
+    if (type === "poll") {
+      const toolbarEvent = {
+        addText: (text) => {
+          if (this.composer.model === model) {
+            model.set("reply", (model.reply || "") + text);
+          }
+        },
+        getText: () => model.reply || "",
+      };
+      return this.modal.show(PollUiBuilder, { model: { toolbarEvent } });
+    }
 
-    this.modal.show(PollUiBuilder, { model: { toolbarEvent } });
+    // Use Office's own dialog so password, retry and draft handling stay identical.
+    const option = this.composer.popupMenuOptions?.find(
+      (item) => item.name === `nextcloud-office-${type}`
+    );
+    if (!this.canCreateOffice || !option?.condition || !model.creatingTopic) {
+      return this.dialog.alert(
+        i18n("wiblio_topic_type_selection.office_unavailable")
+      );
+    }
+    return this.composer.onPopupMenuAction(option);
   }
 
   <template>
     <DModal
       @inline={{@inline}}
       @closeModal={{@closeModal}}
-      @title={{i18n "zlb_topic_type_selection.select_topic_type.title"}}
-      class="zlb-topic-type-selection-modal"
+      @title={{i18n "wiblio_topic_type_selection.select_topic_type.title"}}
+      class="w-topic-type-selection-modal"
     >
       <:body>
-        <div class="zlb-topic-type-selection-modal__options">
-          <TopicTypeCard
-            @emoji="memo"
-            @title={{i18n
-              "zlb_topic_type_selection.select_topic_type.topic.title"
-            }}
-            @description={{i18n
-              "zlb_topic_type_selection.select_topic_type.topic.description"
-            }}
-            @onClick={{this.selectTopic}}
-          />
-          {{#if this.canCreateEvent}}
+        <div class="w-topic-type-selection-modal__options">
+          {{#each this.options key="key" as |option|}}
             <TopicTypeCard
-              @emoji="calendar"
-              @title={{i18n
-                "zlb_topic_type_selection.select_topic_type.event.title"
-              }}
-              @description={{i18n
-                "zlb_topic_type_selection.select_topic_type.event.description"
-              }}
-              @onClick={{this.selectEvent}}
+              @type={{option.key}}
+              @extension={{option.extension}}
+              @icon={{option.icon}}
+              @onClick={{fn this.select option.key}}
             />
-          {{/if}}
-          {{#if this.canCreatePoll}}
-            <TopicTypeCard
-              @emoji="bar_chart"
-              @title={{i18n
-                "zlb_topic_type_selection.select_topic_type.poll.title"
-              }}
-              @description={{i18n
-                "zlb_topic_type_selection.select_topic_type.poll.description"
-              }}
-              @onClick={{this.selectPoll}}
-            />
-          {{/if}}
+          {{/each}}
         </div>
       </:body>
     </DModal>
   </template>
 }
-
-export default SelectTopicTypeModal;

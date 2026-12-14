@@ -1,24 +1,70 @@
-import { click, fillIn, findAll, visit, waitFor } from "@ember/test-helpers";
+import { click, fillIn, visit, waitFor } from "@ember/test-helpers";
 import { test } from "qunit";
+import sinon from "sinon";
 import {
   acceptance,
   updateCurrentUser,
 } from "discourse/tests/helpers/qunit-helpers";
 
 acceptance(
-  "ZLB New Topic Type Selection | NewTopicTypeButton",
+  "Wiblio New Topic Type Selection | NewTopicTypeButton",
   function (needs) {
     needs.user();
+    needs.settings({ wiblio_topic_type_selection_enabled: true });
+
+    test("disabling the selector leaves the original composer in place", async function (assert) {
+      this.siteSettings.wiblio_topic_type_selection_enabled = false;
+      await visit("/");
+      await click("#create-topic");
+      assert.dom(".w-topic-type-selection-modal").doesNotExist();
+      assert.dom("#reply-control.open").exists();
+    });
+
+    const formats = ["docx", "xlsx", "pptx"];
+
+    for (const format of formats) {
+      test(`the ${format} shortcut uses the matching Office action in the selected category`, async function (assert) {
+        this.siteSettings.nextcloud_office_enabled = true;
+        this.siteSettings.nextcloud_office_category_moderators_only = false;
+        this.owner.lookup("service:site").set("nextcloud_office_ready", true);
+        const composer = this.owner.lookup("service:composer");
+        sinon.stub(composer, "popupMenuOptions").get(() =>
+          formats.map((type) => ({
+            name: `nextcloud-office-${type}`,
+            condition: true,
+            action: () => assert.step(type),
+          }))
+        );
+        await visit("/c/bug/1");
+        await click("#create-topic");
+        await click(`[data-topic-type="${format}"]`);
+        assert.strictEqual(composer.model.categoryId, 1);
+        assert.verifySteps([format]);
+      });
+    }
+
+    test("a shared draft does not offer Office creation", async function (assert) {
+      this.siteSettings.nextcloud_office_enabled = true;
+      this.siteSettings.nextcloud_office_category_moderators_only = false;
+      this.owner.lookup("service:site").setProperties({
+        nextcloud_office_ready: true,
+        shared_drafts_category_id: 1,
+      });
+      await visit("/c/bug/1");
+      await click("#create-topic");
+      assert.dom('[data-topic-type="topic"]').exists();
+      assert.dom(".w-topic-type-selection-card__extension").doesNotExist();
+    });
 
     test("renders the new topic type button and opens the topic type selection modal", async function (assert) {
       await visit("/");
 
-      assert.dom("#zlb-topic-type-selection-new").exists();
+      assert.dom("#create-topic").exists({ count: 1 });
       assert.dom("button.topic-drafts-menu-trigger").doesNotExist();
 
-      await click("#zlb-topic-type-selection-new");
+      await click("#create-topic");
 
-      assert.dom(".zlb-topic-type-selection-modal").exists();
+      assert.dom(".w-topic-type-selection-modal").exists();
     });
 
     test("renders the draft button when user has drafts", async function (assert) {
@@ -26,7 +72,7 @@ acceptance(
 
       await visit("/");
 
-      assert.dom("#zlb-topic-type-selection-new").exists();
+      assert.dom("#create-topic").exists({ count: 1 });
       assert.dom("button.topic-drafts-menu-trigger").exists();
 
       await click("button.topic-drafts-menu-trigger");
@@ -43,20 +89,21 @@ acceptance("NewTopicTypeButton: anonymous user", function () {
   test("does not render when user cannot create topics", async function (assert) {
     await visit("/");
 
-    assert.dom("#zlb-topic-type-selection-new").doesNotExist();
+    assert.dom("#create-topic").doesNotExist();
   });
 });
 
 acceptance("NewTopicTypeButton: card actions", function (needs) {
   needs.user();
+  needs.settings({ wiblio_topic_type_selection_enabled: true });
 
   test("clicking Topic card opens the composer", async function (assert) {
     await visit("/");
-    await click("#zlb-topic-type-selection-new");
+    await click("#create-topic");
 
-    await click(".zlb-topic-type-selection-card");
+    await click(".w-topic-type-selection-card");
 
-    assert.dom(".zlb-topic-type-selection-modal").doesNotExist();
+    assert.dom(".w-topic-type-selection-modal").doesNotExist();
     await waitFor(".composer-action-create-topic");
     assert.dom(".composer-action-create-topic").exists();
   });
@@ -66,12 +113,12 @@ acceptance("NewTopicTypeButton: card actions", function (needs) {
     updateCurrentUser({ moderator: true });
 
     await visit("/");
-    await click("#zlb-topic-type-selection-new");
+    await click("#create-topic");
 
-    const [, pollCard] = findAll(".zlb-topic-type-selection-card");
+    const pollCard = '[data-topic-type="poll"]';
     await click(pollCard);
 
-    assert.dom(".zlb-topic-type-selection-modal").doesNotExist();
+    assert.dom(".w-topic-type-selection-modal").doesNotExist();
     await waitFor(".composer-action-create-topic");
     assert.dom(".composer-action-create-topic").exists();
     await waitFor(".poll-ui-builder");
@@ -90,12 +137,12 @@ acceptance("NewTopicTypeButton: card actions", function (needs) {
     updateCurrentUser({ can_create_discourse_post_event: true });
 
     await visit("/");
-    await click("#zlb-topic-type-selection-new");
+    await click("#create-topic");
 
-    const [, eventCard] = findAll(".zlb-topic-type-selection-card");
+    const eventCard = '[data-topic-type="event"]';
     await click(eventCard);
 
-    assert.dom(".zlb-topic-type-selection-modal").doesNotExist();
+    assert.dom(".w-topic-type-selection-modal").doesNotExist();
     assert
       .dom(".d-editor-input")
       .hasValue(

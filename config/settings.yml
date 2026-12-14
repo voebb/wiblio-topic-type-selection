@@ -1,4 +1,4 @@
-zlb_topic_type_selection:
-  zlb_topic_type_selection_enabled:
+wiblio_topic_type_selection:
+  wiblio_topic_type_selection_enabled:
     default: false
     client: true

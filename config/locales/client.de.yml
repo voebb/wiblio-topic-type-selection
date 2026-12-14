@@ -1,14 +1,35 @@
 de:
+  admin_js:
+    admin:
+      site_settings:
+        categories:
+          wiblio_topic_type_selection: "Wiblio-Themenauswahl"
   js:
-    zlb_topic_type_selection:
+    wiblio_topic_type_selection:
+      office_unavailable: "Für dieses Thema ist Nextcloud Office gerade nicht verfügbar. Dein Entwurf bleibt geöffnet."
       select_topic_type:
         title: "Was möchtest du erstellen?"
         topic:
-          title: "Thema"
-          description: "Neuigkeiten teilen oder eine Diskussion starten"
+          title: "Ohne Vorlage"
+          description: "Schreibe frei und füge über die Werkzeugleiste weitere Inhalte ein."
         event:
-          title: "Veranstaltung"
-          description: "Andere zu etwas einladen, das zu einem bestimmten Zeitpunkt stattfindet"
+          title: "Termin"
+          description: "Fügt einen Termin ein, der auch im Kalender erscheint."
         poll:
           title: "Umfrage"
-          description: "Eine Frage stellen und abstimmen"
+          description: "Lege die Antwortmöglichkeiten für deine Umfrage fest."
+        docx:
+          title: "Dokument"
+          description: "Erstellt ein Textdokument und fügt den Cloud-Link ein."
+        xlsx:
+          title: "Tabelle"
+          description: "Erstellt eine Tabelle und fügt den Cloud-Link ein."
+        pptx:
+          title: "Präsentation"
+          description: "Erstellt eine Präsentation und fügt den Cloud-Link ein."
+    styleguide:
+      sections:
+        wiblio_topic_type_selection_topic_type_card:
+          title: "[Wiblio] Themenkarte"
+        wiblio_topic_type_selection_select_topic_type_modal:
+          title: "[Wiblio] Themenauswahl"
