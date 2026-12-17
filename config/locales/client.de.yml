@@ -3,10 +3,10 @@ de:
     admin:
       site_settings:
         categories:
-          wiblio_topic_type_selection: "Wiblio-Themenauswahl"
+          wiblio_topic_type_selection: "Wiblio Topic Type Selection"
   js:
     wiblio_topic_type_selection:
-      office_unavailable: "Für dieses Thema ist Nextcloud Office gerade nicht verfügbar. Dein Entwurf bleibt geöffnet."
+      office_unavailable: "Für dieses Thema ist Wiblio Office gerade nicht verfügbar. Dein Entwurf bleibt geöffnet."
       select_topic_type:
         title: "Was möchtest du erstellen?"
         topic:

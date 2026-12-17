@@ -1,10 +1,12 @@
 # frozen_string_literal: true
 
 # name: wiblio-topic-type-selection
-# about: Choose a topic template or start a Nextcloud Office document in the composer.
+# about: Choose a topic template or create a document with Wiblio Office in the composer.
 # version: 1.0.0
-# authors: Wiblio, bitcrowd (original authors)
+# authors: Wiblio
 # required_version: 2026.11.0
+
+# Original by bitcrowd. Further development by enstef.
 
 enabled_site_setting :wiblio_topic_type_selection_enabled
 
